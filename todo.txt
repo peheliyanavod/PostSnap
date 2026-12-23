@@ -1,2 +1,68 @@
-validations in login and signup pages
-jwt authentication
+========================================
+PostSnap - Social Media App To-Do List
+========================================
+
+[1] Bug Fixes (Current Codebase)
+----------------------------------------
+[x] Fix login response handling in LogIn.jsx to match backend /login JSON response (remove old "Successfull" / "Incorrect password" string checks)
+[x] Fix UploadPreview.jsx props destructuring ({ getPosts }) and call getPosts() after creating a post for real-time feed updates
+[x] Add type="button" to the Cancel button in UploadPreview.jsx so it does not submit the form
+[x] Validate that an image URL exists before submitting a post in UploadPreview.jsx (supports caption and/or image)
+[x] Add default "/" route (redirect to /home or /login) and a 404 fallback route in App.jsx
+[x] Replace array index keys with post._id in AddPost.jsx
+
+
+[2] Authentication & Validation
+----------------------------------------
+[x] Validations in login and signup pages (frontend & backend):
+    - Validate name (required, min/max length)
+    - Validate email format and trim whitespace
+    - Validate password length/strength and confirm-password match
+    - Handle duplicate email registration (409 Conflict) and invalid login credentials (401 JSON error) cleanly
+    - Add loading/disabled state on submit buttons during API requests
+[x] JWT authentication:
+    - Implement UserSchema.methods.generateToken in backend/server/models/user.js using jsonwebtoken
+    - Return { user, token } on /login (and /register) and hide password/tokens via toJSON
+    - Create Express auth middleware to verify JWT on protected routes
+    - Store auth state/token on the frontend and attach Authorization: Bearer <token> header to API calls
+    - Protect private routes (/home, /profile) and redirect unauthenticated users to /login
+    - Add Logout functionality in NavBar.jsx (clear token on frontend and revoke token on backend)
+
+
+[3] Core Social Media Features
+----------------------------------------
+[x] User-post relationships:
+    - Add author (ObjectId ref to user) and timestamps to PostSchema
+    - Populate author info (name, email) in /get-posts and sort posts newest-first
+    - Display actual post author name and timestamp in the feed instead of hardcoded "Username"
+[ ] User Profile page (Profile.jsx):
+    [x] Include NavBar and display logged-in user's name and email
+    [ ] Display follower/following counts, bio, post count, and user's own posts grid/list
+    [ ] Allow editing profile details (name, bio) and uploading a profile picture to Firebase Storage
+    [ ] Support viewing other users' profiles (/profile/:userId)
+[ ] Post management & media:
+    [x] Generate unique filenames when uploading images to Firebase Storage (prevent overwrites)
+    [x] Add upload indicator and error handling for image uploads
+    [ ] Add Edit and Delete post endpoints and UI (restricted to post owner)
+[ ] Social interactions:
+    [x] Reactions: add reactions array/schema, POST /posts/:id/react toggle endpoint, and reaction bar UI on posts
+    [x] Comments: add comments schema, POST /posts/:id/comments endpoint, and comment list + form UI on posts
+    [ ] Follow / Unfollow users and optionally filter Home feed by followed users
+    [ ] Search users and explore/discover posts
+
+
+[4] UI / UX & Polish
+----------------------------------------
+[ ] Make NavBar responsive with active route highlighting and user avatar/menu
+[ ] Add loading skeletons/spinners, error banners, and empty states for feeds and profiles
+[ ] Add toast notifications instead of browser alert() calls
+[ ] Support image aspect ratios, file type/size validation, and drag-and-drop preview on upload
+
+
+[5] Configuration, Security & Tooling
+----------------------------------------
+[ ] Move MongoDB URI, PORT, and JWT_SECRET to backend .env (using dotenv)
+[ ] Move Firebase config keys to frontend .env (VITE_FIREBASE_*)
+[ ] Centralize backend API base URL (VITE_API_URL) in a shared frontend API client
+[ ] Add a root .gitignore covering backend/server/node_modules and .env files
+[ ] Add backend/frontend tests, ESLint checks, and a root README.md with setup instructions
