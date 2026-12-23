@@ -1,0 +1,63 @@
+========================================
+PostSnap - Build & Run Commands
+========================================
+
+Prerequisites
+----------------------------------------
+- Node.js & npm installed
+- MongoDB running locally on mongodb://localhost:27017 (database: PostSnap)
+
+
+1. Install Dependencies
+----------------------------------------
+# Backend (Express + Mongoose server)
+cd backend/server
+npm install
+
+# Frontend (React + Vite + Tailwind CSS)
+cd ../../frontend
+npm install
+
+
+2. Run in Development
+----------------------------------------
+Open two terminals from the project root:
+
+# Terminal 1 - Start Backend Server (runs on http://localhost:3001 via nodemon)
+cd backend/server
+npm start
+
+# (Alternative without nodemon)
+cd backend/server
+node index.js
+
+# Terminal 2 - Start Frontend Dev Server (runs via Vite, default http://localhost:5173)
+cd frontend
+npm run dev
+
+
+3. Build & Preview Frontend (Production)
+----------------------------------------
+cd frontend
+
+# Build production bundle into frontend/dist
+npm run build
+
+# Preview the production build locally (default http://localhost:4173)
+npm run preview
+
+
+4. Lint & Checks
+----------------------------------------
+# Run ESLint on frontend code
+cd frontend
+npm run lint
+
+
+5. Database Shell (MongoDB)
+----------------------------------------
+# Open MongoDB shell and select the PostSnap database
+mongosh
+use PostSnap
+
+# See database-queries.txt for saved MongoDB and Mongoose queries.

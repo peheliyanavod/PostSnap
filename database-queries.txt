@@ -1,0 +1,104 @@
+========================================
+PostSnap - Database Queries Log (MongoDB / Mongoose)
+========================================
+
+Database: PostSnap
+Connection URI: mongodb://localhost:27017/PostSnap
+Collections:
+  - users (Mongoose model: "user" in backend/server/models/user.js)
+  - posts (Mongoose model: "Post" in backend/server/models/posts.js)
+
+
+----------------------------------------
+[1] MongoDB Shell (mongosh) - Setup & Inspection
+----------------------------------------
+# Connect to local MongoDB and switch to PostSnap database
+mongosh
+use PostSnap
+
+# List all collections
+show collections
+
+# View all users (excluding password and tokens)
+db.users.find({}, { password: 0, tokens: 0 })
+
+# Find a user by email
+db.users.findOne({ email: "user@example.com" }, { password: 0, tokens: 0 })
+
+# View all posts
+db.posts.find({})
+
+# Count documents
+db.users.countDocuments()
+db.posts.countDocuments()
+
+# Ensure unique index on user email (if needed manually)
+db.users.createIndex({ email: 1 }, { unique: true })
+
+# Delete a user or post by _id (for testing/cleanup)
+# db.users.deleteOne({ _id: ObjectId("USER_ID") })
+# db.posts.deleteOne({ _id: ObjectId("POST_ID") })
+
+# Drop collections (reset data during development - use with caution)
+# db.users.drop()
+# db.posts.drop()
+
+
+----------------------------------------
+[2] Implemented Mongoose Queries (Current Codebase)
+----------------------------------------
+# Connect to MongoDB (backend/server/index.js)
+mongoose.connect("mongodb://localhost:27017/PostSnap")
+
+# Check duplicate email & register a new user (POST /register)
+# Note: UserSchema.pre("save") hashes the password with bcryptjs before saving
+UserModel.findOne({ email })
+UserModel.create({ name, email, password })
+
+# Find user by email & verify password (POST /login via UserModel.findByCredentials)
+UserModel.findOne({ email: normalizedEmail })
+
+# Generate & save JWT token (UserSchema.methods.generateToken)
+user.tokens = user.tokens.concat({ token });
+await user.save();
+
+# Verify active JWT session (middleware/auth.js)
+UserModel.findOne({ _id: decoded._id, "tokens.token": token })
+
+# Revoke current JWT on logout (POST /logout)
+req.user.tokens = req.user.tokens.filter((t) => t.token !== req.token);
+await req.user.save();
+
+# Create and save a new post with author, then populate (POST /add-post)
+const post = new PostModel({ author: req.user._id, imageURL, caption });
+await post.save();
+PostModel.findById(post._id)
+  .populate("author", "name email")
+  .populate("reactions.user", "name")
+  .populate("comments.user", "name");
+
+# Fetch latest posts sorted newest-first (GET /get-posts)
+PostModel.find({})
+  .sort({ createdAt: -1, _id: -1 })
+  .populate("author", "name email")
+  .populate("reactions.user", "name")
+  .populate("comments.user", "name");
+
+# Toggle or switch reaction on a post (POST /posts/:id/react)
+const post = await PostModel.findById(id);
+// add, switch type, or remove reaction for req.user._id, then await post.save()
+
+# Add a comment to a post (POST /posts/:id/comments)
+const post = await PostModel.findById(id);
+post.comments.push({ user: req.user._id, text });
+await post.save();
+
+
+----------------------------------------
+[3] Planned / Upcoming Queries (As Features Are Added)
+----------------------------------------
+# [Posts] Fetch posts by a specific user
+# PostModel.find({ author: userId }).sort({ createdAt: -1 })
+
+# [Posts] Delete a post owned by the authenticated user
+# PostModel.findOneAndDelete({ _id: postId, author: userId })
